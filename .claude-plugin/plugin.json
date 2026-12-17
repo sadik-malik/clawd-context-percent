@@ -1,6 +1,6 @@
 {
   "name": "context-percent",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Shows how full the context window is, as a percentage beside the message box",
   "author": { "name": "sadik-malik" },
   "types": "./types/index.d.ts"

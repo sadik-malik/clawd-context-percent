@@ -5,13 +5,6 @@ import type { Percent } from '../types'
 
 const percent = atom({ plugin: 'context-percent', key: 'percent' } as const, null as Percent)
 
-// Where the label sits, in character cells, from the message box's bottom-right
-// corner: a little left of the box's right edge and up onto the footer row, so
-// it lands just right of the model name and the context meter. Tune these two
-// if it looks off on your screen.
-const OFFSET_LEFT = -0.5
-const OFFSET_TOP = -0.3
-
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const { context } = await $.session.usage()
@@ -28,8 +21,9 @@ export const register: Register = on => {
     return next(e)
   })
 
-  // The room to the right of the message box. The cell itself is zero-width, so
-  // it never runs out of room; the label floats from the box's right edge.
+  // Drawn from the cell beside the message box, but floated: anchored just
+  // above the message box, its right edge on the box's right edge. The cell
+  // itself is zero-width, so it never runs out of room and moves nothing.
   on('ui.render', { component: 'BesidePrompt' }, async ($, e, next) => {
     const value = await read($, percent)
 
@@ -38,11 +32,11 @@ export const register: Register = on => {
     }
 
     const { Box, Text } = $.ui.resolve(e)
-    const text = `${value}%`
+    const text = `${value}% context`
 
     return (
       <Box width={0}>
-        <Box position="absolute" left={OFFSET_LEFT} top={OFFSET_TOP} width={text.length}>
+        <Box position="absolute" anchor="above" right={0} bottom={0} width={text.length}>
           <Text dimColor>{text}</Text>
         </Box>
       </Box>
