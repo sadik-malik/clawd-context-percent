@@ -1,7 +1,7 @@
 {
   "name": "context-percent",
   "version": "0.1.5",
-  "description": "Shows how full the context window is, as a percentage beside the message box",
+  "description": "Shows the context meter's value as a percentage just above the message box",
   "author": { "name": "sadik-malik" },
   "types": "./types/index.d.ts"
 }
