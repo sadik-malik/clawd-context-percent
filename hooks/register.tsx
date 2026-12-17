@@ -15,29 +15,77 @@ const GAP = 0.6
 // is smaller than the model's full window (about 400k of a 1M model), so the
 // status line's `percent` reads low. Measure against the same window /context
 // uses: a `summary` breakdown is estimated locally and sends no requests.
+//
+// `tokens` is the last model response's input side, and it's absent just
+// after a compaction until the next response, so fall back to the breakdown's
+// own estimate of the window then, as /context does.
 async function measure($: EngineInterface): Promise<Percent> {
   const { context } = await $.session.usage({ breakdown: 'summary' })
   const breakdown = context.breakdown
 
-  if (context.tokens === undefined || breakdown === undefined || breakdown.rawMaxTokens <= 0) {
+  if (breakdown === undefined || breakdown.rawMaxTokens <= 0) {
     return context.percent ?? null
   }
 
-  return Math.round((context.tokens / breakdown.rawMaxTokens) * 100)
+  const tokens = context.tokens ?? breakdown.totalTokens
+
+  return Math.round((tokens / breakdown.rawMaxTokens) * 100)
+}
+
+// Never throws: it runs inside hooks such as compaction's, which must go on
+// whatever happens here.
+async function refresh($: EngineInterface): Promise<void> {
+  try {
+    const value = await measure($)
+
+    await update($, percent, () => value)
+  } catch (error) {
+    $.ui.log(`context percent not measured: ${String(error)}`)
+  }
 }
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
-    const value = await measure($)
-    await update($, percent, () => value)
+    await refresh($)
 
     return next(e)
   })
 
+  // After each turn.
   on('session.measure', async ($, e, next) => {
     if (e.changed.includes('context')) {
-      const value = await measure($)
-      await update($, percent, () => value)
+      await refresh($)
+    }
+
+    return next(e)
+  })
+
+  // After each model response of the main conversation, so the number moves
+  // during a long turn too, not only at its end.
+  on('turn.step', async function* ($, e, next) {
+    const response = yield* next(e)
+
+    if (e.agentId === undefined) {
+      await refresh($)
+    }
+
+    return response
+  })
+
+  // After a compaction.
+  on('session.compact', async ($, e, next) => {
+    const result = await next(e)
+
+    await refresh($)
+
+    return result
+  })
+
+  // Whenever the session settles: after /clear, /resume or a rewind too, and
+  // as a catch-all for anything above missed.
+  on('session.state', async ($, e, next) => {
+    if (e.status === 'idle') {
+      await refresh($)
     }
 
     return next(e)
