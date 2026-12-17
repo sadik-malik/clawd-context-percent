@@ -1,11 +1,11 @@
 # context-percent
 
-A Claude Code mod that shows how full the context window is, as a small percentage (like ` 42%`) beside the message box.
+A Claude Code mod that shows how full the context window is, as a small percentage (like `42% context`) in the prompt footer, beside the context meter.
 
 - Reads the same context-fill figure the built-in meter and status line use.
 - Updates after each model response.
 - Stays hidden until the first response of a session, and right after a compaction, when there is no figure yet.
-- Shows in the desktop app's Code tab (in the gutter beside the message box) and in the terminal's fullscreen layout.
+- Shows in the desktop app's Code tab and the terminal, among the dim labels at the right of the prompt footer.
 
 ## Install
 

@@ -5,9 +5,6 @@ import type { Percent } from '../types'
 
 const percent = atom({ plugin: 'context-percent', key: 'percent' } as const, null as Percent)
 
-// "42%" padded to a steady width, so the cell doesn't jump as the number grows.
-const CELL_WIDTH = 4
-
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const { context } = await $.session.usage()
@@ -24,15 +21,15 @@ export const register: Register = on => {
     return next(e)
   })
 
-  on('ui.render', { component: 'BesidePrompt' }, async ($, e, next) => {
+  // The dim labels at the right of the prompt footer, beside the model and the
+  // context meter. Adds "42% context" to them; passes when there's no figure yet.
+  on('ui.render', { component: 'SessionMode' }, async ($, e, next) => {
     const value = await read($, percent)
 
-    if (value === null || e.props.maxColumns < CELL_WIDTH) {
+    if (value === null) {
       return next(e)
     }
 
-    const { Text } = $.ui.resolve(e)
-
-    return <Text dimColor>{`${value}%`.padStart(CELL_WIDTH)}</Text>
+    return next({ ...e, props: { ...e.props, modes: [...e.props.modes, `${value}% context`] } })
   })
 }
