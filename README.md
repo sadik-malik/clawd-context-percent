@@ -1,4 +1,4 @@
-# context-percent
+# claude-context-percent
 
 A Claude Code mod that puts the context meter's value in words: a small dim label such as `47% context`, just above the right end of the message box.
 
