@@ -5,20 +5,12 @@ import type { Percent } from '../types'
 
 const percent = atom({ plugin: 'context-percent', key: 'percent' } as const, null as Percent)
 
-// The desktop app's gutter beside the message box is only a few columns wide
-// (3 at the time of writing), so the label drops its "%" sign when it would
-// not fit: "16%" normally, "100" at a full window.
-function label(value: number, maxColumns: number): string | null {
-  const withSign = `${value}%`
-
-  if (withSign.length <= maxColumns) {
-    return withSign
-  }
-
-  const bare = `${value}`
-
-  return bare.length <= maxColumns ? bare : null
-}
+// Where the label sits, in character cells, from the message box's bottom-right
+// corner: a little left of the box's right edge and up onto the footer row, so
+// it lands just right of the model name and the context meter. Tune these two
+// if it looks off on your screen.
+const OFFSET_LEFT = -0.5
+const OFFSET_TOP = -0.3
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
@@ -36,17 +28,24 @@ export const register: Register = on => {
     return next(e)
   })
 
-  // The room to the right of the message box, beside the context meter.
+  // The room to the right of the message box. The cell itself is zero-width, so
+  // it never runs out of room; the label floats from the box's right edge.
   on('ui.render', { component: 'BesidePrompt' }, async ($, e, next) => {
     const value = await read($, percent)
-    const text = value === null ? null : label(value, e.props.maxColumns)
 
-    if (text === null) {
+    if (value === null) {
       return next(e)
     }
 
-    const { Text } = $.ui.resolve(e)
+    const { Box, Text } = $.ui.resolve(e)
+    const text = `${value}%`
 
-    return <Text dimColor>{text}</Text>
+    return (
+      <Box width={0}>
+        <Box position="absolute" left={OFFSET_LEFT} top={OFFSET_TOP} width={text.length}>
+          <Text dimColor>{text}</Text>
+        </Box>
+      </Box>
+    )
   })
 }
