@@ -5,6 +5,21 @@ import type { Percent } from '../types'
 
 const percent = atom({ plugin: 'context-percent', key: 'percent' } as const, null as Percent)
 
+// The desktop app's gutter beside the message box is only a few columns wide
+// (3 at the time of writing), so the label drops its "%" sign when it would
+// not fit: "16%" normally, "100" at a full window.
+function label(value: number, maxColumns: number): string | null {
+  const withSign = `${value}%`
+
+  if (withSign.length <= maxColumns) {
+    return withSign
+  }
+
+  const bare = `${value}`
+
+  return bare.length <= maxColumns ? bare : null
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const { context } = await $.session.usage()
@@ -21,15 +36,17 @@ export const register: Register = on => {
     return next(e)
   })
 
-  // The dim labels at the right of the prompt footer, beside the model and the
-  // context meter. Adds "42% context" to them; passes when there's no figure yet.
-  on('ui.render', { component: 'SessionMode' }, async ($, e, next) => {
+  // The room to the right of the message box, beside the context meter.
+  on('ui.render', { component: 'BesidePrompt' }, async ($, e, next) => {
     const value = await read($, percent)
+    const text = value === null ? null : label(value, e.props.maxColumns)
 
-    if (value === null) {
+    if (text === null) {
       return next(e)
     }
 
-    return next({ ...e, props: { ...e.props, modes: [...e.props.modes, `${value}% context`] } })
+    const { Text } = $.ui.resolve(e)
+
+    return <Text dimColor>{text}</Text>
   })
 }
