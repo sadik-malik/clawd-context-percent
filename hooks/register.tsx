@@ -3,7 +3,7 @@ import type { EngineInterface, Register } from 'claude-code'
 
 import type { Percent } from '../types'
 
-const percent = atom({ plugin: 'claude-context-percent', key: 'percent' } as const, null as Percent)
+const percent = atom({ plugin: 'clawd-context-percent', key: 'percent' } as const, null as Percent)
 
 // Placement, in character cells, from the message box's top-right corner.
 // RIGHT pulls the label's right edge in to line up with the box's own edge;

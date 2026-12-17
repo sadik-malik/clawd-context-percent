@@ -1,5 +1,5 @@
 {
-  "name": "claude-context-percent",
+  "name": "clawd-context-percent",
   "owner": { "name": "sadik-malik" },
-  "plugins": [{ "name": "claude-context-percent", "source": "./" }]
+  "plugins": [{ "name": "clawd-context-percent", "source": "./" }]
 }

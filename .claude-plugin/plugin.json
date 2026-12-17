@@ -1,6 +1,6 @@
 {
-  "name": "claude-context-percent",
-  "version": "0.3.0",
+  "name": "clawd-context-percent",
+  "version": "0.4.0",
   "description": "Shows the context meter's value as a percentage just above the message box",
   "author": { "name": "sadik-malik" },
   "types": "./types/index.d.ts"
