@@ -7,8 +7,8 @@ The built-in context meter is a bar with no number. This mod shows the same figu
 ## What it shows
 
 - **The same figure as the built-in meter.** It measures the tokens in use against the *auto-compact window*, the point where Claude Code compacts the conversation, the same window `/context` uses. That window is usually smaller than the model's full window (for example about 400k on a 1M-token model), so a percentage of the full window reads much lower than the meter; this one reads the same.
-- **Live.** It updates after each model response.
-- **Only when there is a figure.** It stays hidden until the first response of a session, and again right after a compaction, until the next response.
+- **Live.** It updates after each model response, after a compaction and whenever the session goes idle.
+- **Right after a compaction too.** Until the next response, it shows the same estimate `/context` does.
 - **Out of the way.** It floats just above the message box, takes no room in the layout and covers none of the app's controls.
 
 It shows in the desktop app's Code tab and in the terminal's fullscreen layout.
