@@ -1,0 +1,5 @@
+{
+  "name": "claude-context-percent",
+  "owner": { "name": "sadik-malik" },
+  "plugins": [{ "name": "context-percent", "source": "./" }]
+}
