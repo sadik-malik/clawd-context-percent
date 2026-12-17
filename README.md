@@ -18,7 +18,7 @@ It shows in the desktop app's Code tab and in the terminal's fullscreen layout.
 At the prompt of a Claude Code terminal session:
 
 ```
-/plugin install context-percent --marketplace sadik-malik/claude-context-percent
+/plugin install claude-context-percent --marketplace sadik-malik/claude-context-percent
 ```
 
 Answer `y` to add the marketplace, then pick a scope.
@@ -26,14 +26,14 @@ Answer `y` to add the marketplace, then pick a scope.
 From a shell:
 
 ```
-claude plugin install context-percent --marketplace sadik-malik/claude-context-percent
+claude plugin install claude-context-percent --marketplace sadik-malik/claude-context-percent
 ```
 
 On an older `claude` that doesn't know `--marketplace`, use two steps:
 
 ```
 claude plugin marketplace add sadik-malik/claude-context-percent
-claude plugin install context-percent@claude-context-percent
+claude plugin install claude-context-percent@claude-context-percent
 ```
 
 In the desktop app: click **+** next to the prompt box, then **Plugins**, **Add marketplace** with `sadik-malik/claude-context-percent`, then **Add plugin**.
@@ -44,7 +44,7 @@ The mod loads in new sessions; a session that was already open picks it up once 
 
 ```
 claude plugin marketplace update claude-context-percent
-claude plugin update context-percent@claude-context-percent
+claude plugin update claude-context-percent@claude-context-percent
 ```
 
 Then start a new session.
