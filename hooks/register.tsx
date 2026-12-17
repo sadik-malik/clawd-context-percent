@@ -1,21 +1,43 @@
 import { atom, read, update } from 'claude-code'
-import type { Register } from 'claude-code'
+import type { EngineInterface, Register } from 'claude-code'
 
 import type { Percent } from '../types'
 
 const percent = atom({ plugin: 'context-percent', key: 'percent' } as const, null as Percent)
 
+// Placement, in character cells, from the message box's top-right corner.
+// RIGHT pulls the label's right edge in to line up with the box's own edge;
+// GAP lifts it clear of the box.
+const RIGHT = 1.2
+const GAP = 0.6
+
+// The built-in context meter measures against the auto-compact window, which
+// is smaller than the model's full window (about 400k of a 1M model), so the
+// status line's `percent` reads low. Measure against the same window /context
+// uses: a `summary` breakdown is estimated locally and sends no requests.
+async function measure($: EngineInterface): Promise<Percent> {
+  const { context } = await $.session.usage({ breakdown: 'summary' })
+  const breakdown = context.breakdown
+
+  if (context.tokens === undefined || breakdown === undefined || breakdown.rawMaxTokens <= 0) {
+    return context.percent ?? null
+  }
+
+  return Math.round((context.tokens / breakdown.rawMaxTokens) * 100)
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
-    const { context } = await $.session.usage()
-    await update($, percent, () => context.percent ?? null)
+    const value = await measure($)
+    await update($, percent, () => value)
 
     return next(e)
   })
 
   on('session.measure', async ($, e, next) => {
     if (e.changed.includes('context')) {
-      await update($, percent, () => e.context.percent ?? null)
+      const value = await measure($)
+      await update($, percent, () => value)
     }
 
     return next(e)
@@ -36,7 +58,7 @@ export const register: Register = on => {
 
     return (
       <Box width={0}>
-        <Box position="absolute" anchor="above" right={0} bottom={0} width={text.length}>
+        <Box position="absolute" anchor="above" right={RIGHT} bottom={GAP} width={text.length}>
           <Text dimColor>{text}</Text>
         </Box>
       </Box>
